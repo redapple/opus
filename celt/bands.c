@@ -251,6 +251,15 @@ void denormalise_bands(const CELTMode *m, const celt_norm * OPUS_RESTRICT X,
          shift = 0;
       }
 #endif
+#if defined(BANDS_HAVE_AVX2)
+      if (kiss_fft_use_avx2())
+      {
+         denorm_scale_avx2(f, x, band_end-j, g);
+         f += band_end-j;
+         x += band_end-j;
+         continue;
+      }
+#endif
       do {
          *f++ = PSHR32(MULT32_32_Q31(SHL32(*x, 30-NORM_SHIFT), g), shift);
          x++;
